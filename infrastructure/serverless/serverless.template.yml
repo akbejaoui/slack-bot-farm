@@ -1,0 +1,58 @@
+# Serverless Framework configuration for AWS Lambda deployment
+# Run: serverless deploy --config serverless.BOT_NAME.yml
+
+service: slack-bot-BOT_NAME
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'production'}
+  memorySize: 512
+  timeout: 30
+  environment:
+    SLACK_BOT_TOKEN: ${env:SLACK_BOT_TOKEN}
+    SLACK_SIGNING_SECRET: ${env:SLACK_SIGNING_SECRET}
+    NODE_ENV: production
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: '*'
+
+functions:
+  bot:
+    handler: dist/lambda.handler
+    events:
+      - http:
+          path: /slack/events
+          method: post
+          cors: false
+      - http:
+          path: /slack/commands
+          method: post
+          cors: false
+
+package:
+  individually: true
+  patterns:
+    - '!node_modules/**'
+    - '!src/**'
+    - 'dist/**'
+    - 'node_modules/@slack/**'
+    - 'node_modules/dotenv/**'
+
+plugins:
+  - serverless-plugin-typescript
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+

@@ -1,0 +1,30 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json turbo.json ./
+COPY packages/core/package.json ./packages/core/
+COPY packages/bot-standup/package.json ./packages/bot-standup/
+
+RUN npm install
+
+COPY packages/core ./packages/core
+COPY packages/bot-standup ./packages/bot-standup
+
+RUN npm run build
+
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY --from=builder /app/packages/core/dist ./packages/core/dist
+COPY --from=builder /app/packages/core/package.json ./packages/core/
+COPY --from=builder /app/packages/bot-standup/dist ./packages/bot-standup/dist
+COPY --from=builder /app/packages/bot-standup/package.json ./packages/bot-standup/
+COPY --from=builder /app/node_modules ./node_modules
+
+WORKDIR /app/packages/bot-standup
+
+EXPOSE 3001
+CMD ["node", "dist/index.js"]
+

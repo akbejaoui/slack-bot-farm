@@ -1,0 +1,100 @@
+version: '3.8'
+
+services:
+  bot-standup:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.standup
+    container_name: slack-bot-standup
+    environment:
+      - SLACK_BOT_TOKEN=${STANDUP_SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${STANDUP_SLACK_SIGNING_SECRET}
+      - PORT=3001
+      - STANDUP_CHANNEL=${STANDUP_CHANNEL:-general}
+      - STANDUP_TIME=${STANDUP_TIME:-0 9 * * 1-5}
+      - SUMMARY_TIME=${SUMMARY_TIME:-0 17 * * 1-5}
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    networks:
+      - bot-farm
+
+  bot-code-review:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.code-review
+    container_name: slack-bot-code-review
+    environment:
+      - SLACK_BOT_TOKEN=${CODE_REVIEW_SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${CODE_REVIEW_SLACK_SIGNING_SECRET}
+      - PORT=3002
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_ORG=${GITHUB_ORG}
+      - GITHUB_REPOS=${GITHUB_REPOS}
+      - REVIEW_CHANNEL=${REVIEW_CHANNEL:-engineering}
+      - GITHUB_SLACK_MAPPING=${GITHUB_SLACK_MAPPING}
+    ports:
+      - "3002:3002"
+    restart: unless-stopped
+    networks:
+      - bot-farm
+
+  bot-poll-master:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.poll-master
+    container_name: slack-bot-poll-master
+    environment:
+      - SLACK_BOT_TOKEN=${POLL_SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${POLL_SLACK_SIGNING_SECRET}
+      - PORT=3003
+    ports:
+      - "3003:3003"
+    restart: unless-stopped
+    networks:
+      - bot-farm
+
+  bot-deploy-helper:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.deploy-helper
+    container_name: slack-bot-deploy-helper
+    environment:
+      - SLACK_BOT_TOKEN=${DEPLOY_SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${DEPLOY_SLACK_SIGNING_SECRET}
+      - PORT=3004
+      - DEPLOY_CHANNEL=${DEPLOY_CHANNEL:-deployments}
+      - APPROVAL_REQUIRED=${APPROVAL_REQUIRED:-true}
+      - ALLOWED_ENVIRONMENTS=${ALLOWED_ENVIRONMENTS:-staging,production}
+    ports:
+      - "3004:3004"
+    restart: unless-stopped
+    networks:
+      - bot-farm
+
+  bot-cost-guardian:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.cost-guardian
+    container_name: slack-bot-cost-guardian
+    environment:
+      - SLACK_BOT_TOKEN=${COST_SLACK_BOT_TOKEN}
+      - SLACK_SIGNING_SECRET=${COST_SLACK_SIGNING_SECRET}
+      - PORT=3005
+      - COST_PROVIDER=${COST_PROVIDER:-aws}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - COST_CHANNEL=${COST_CHANNEL:-finance}
+      - BUDGET_LIMIT=${BUDGET_LIMIT:-10000}
+      - ANOMALY_THRESHOLD=${ANOMALY_THRESHOLD:-20}
+    ports:
+      - "3005:3005"
+    restart: unless-stopped
+    networks:
+      - bot-farm
+
+networks:
+  bot-farm:
+    driver: bridge
+

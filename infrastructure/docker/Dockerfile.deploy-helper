@@ -1,0 +1,30 @@
+FROM node:18-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json turbo.json ./
+COPY packages/core/package.json ./packages/core/
+COPY packages/bot-deploy-helper/package.json ./packages/bot-deploy-helper/
+
+RUN npm install
+
+COPY packages/core ./packages/core
+COPY packages/bot-deploy-helper ./packages/bot-deploy-helper
+
+RUN npm run build
+
+FROM node:18-alpine
+
+WORKDIR /app
+
+COPY --from=builder /app/packages/core/dist ./packages/core/dist
+COPY --from=builder /app/packages/core/package.json ./packages/core/
+COPY --from=builder /app/packages/bot-deploy-helper/dist ./packages/bot-deploy-helper/dist
+COPY --from=builder /app/packages/bot-deploy-helper/package.json ./packages/bot-deploy-helper/
+COPY --from=builder /app/node_modules ./node_modules
+
+WORKDIR /app/packages/bot-deploy-helper
+
+EXPOSE 3004
+CMD ["node", "dist/index.js"]
+
