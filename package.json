@@ -1,0 +1,41 @@
+{
+  "name": "slack-bot-farm",
+  "version": "1.0.0",
+  "description": "Open-source collection of deployable Slack bots for developer productivity, code reviews, polls, deployments, and cost monitoring",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "prettier": "^3.1.0",
+    "turbo": "^1.11.0",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/slack-bot-farm.git"
+  },
+  "keywords": [
+    "slack",
+    "bot",
+    "automation",
+    "productivity",
+    "devops",
+    "typescript"
+  ],
+  "license": "MIT"
+}
+
